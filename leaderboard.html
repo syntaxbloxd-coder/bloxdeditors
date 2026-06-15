@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MCTiers | Bloxd Editors Ranking</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --bg-dark: #0c0c0e;
+            --row-bg: #16161a;
+            --accent: #ffb400;
+            --yt-red: #ff0000;
+            --text-dim: #9ca3af;
+            --gold-plate: linear-gradient(135deg, #bf953f, #fcf6ba, #b38728, #fbf5b7, #aa771c);
+            --silver-plate: linear-gradient(135deg, #707070, #e0e0e0, #8e8e8e, #f0f0f0, #707070);
+            --bronze-plate: linear-gradient(135deg, #804a00, #ec9d60, #804a00, #ec9d60, #804a00);
+            --std-plate: linear-gradient(135deg, #222, #444, #222, #444, #222);
+            --diamond-plate: linear-gradient(135deg, #b9f2ff, #ffffff, #b9f2ff, #e0f7fa, #b9f2ff);
+        }
+
+        /* --- BLOXDHUB STYLE INTRO --- */
+        #intro-overlay {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: radial-gradient(circle at center, #161b22 0%, #050507 100%);
+            z-index: 99999;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            transition: opacity 0.8s ease, visibility 0.8s;
+        }
+
+        #intro-overlay::before {
+            content: ""; position: absolute;
+            width: 300px; height: 300px;
+            background: rgba(58, 134, 255, 0.15); filter: blur(100px); border-radius: 50%;
+            animation: pulseGlow 4s infinite ease-in-out;
+        }
+
+        @keyframes pulseGlow { 0%, 100% { transform: scale(1); opacity: 0.5; } 50% { transform: scale(1.5); opacity: 0.8; } }
+
+        .loader-container { text-align: center; z-index: 2; }
+        
+        .loader-logo {
+            width: 90px; height: 90px; 
+            background: #1a1a1e; 
+            border-radius: 12px;
+            margin: 0 auto 20px; 
+            display: flex; align-items: center; justify-content: center;
+            border: 2px solid #333; 
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+            animation: fadeInLogo 1s ease forwards;
+            overflow: hidden;
+        }
+        .loader-logo img { width: 80%; height: 80%; object-fit: contain; }
+
+        .loader-title { font-size: 28px; font-weight: 800; color: white; margin-bottom: 30px; letter-spacing: 1px; }
+        .progress-wrapper { width: 200px; height: 4px; background: rgba(255,255,255,0.1); border-radius: 10px; margin: 0 auto; overflow: hidden; position: relative; }
+        .progress-bar { width: 0%; height: 100%; background: var(--accent); box-shadow: 0 0 10px var(--accent); animation: loadProgress 3s ease-in-out forwards; }
+        .loading-text { margin-top: 15px; font-size: 12px; color: var(--text-dim); text-transform: uppercase; letter-spacing: 2px; animation: blinkText 1.5s infinite; }
+
+        @keyframes loadProgress { 0% { width: 0%; } 100% { width: 100%; } }
+        @keyframes blinkText { 0%, 100% { opacity: 0.4; } 50% { opacity: 1; } }
+        @keyframes fadeInLogo { 0% { opacity: 0; transform: translateY(20px); } 100% { opacity: 1; transform: translateY(0); } }
+        .intro-hidden { opacity: 0; visibility: hidden; pointer-events: none; }
+
+        /* --- MAIN UI --- */
+        body { background-color: var(--bg-dark); color: white; font-family: 'Inter', sans-serif; margin: 0; padding: 0; overflow-y: scroll; }
+        nav { display: flex; justify-content: space-between; align-items: center; padding: 15px 60px; background: #111114; border-bottom: 1px solid #222; position: sticky; top: 0; z-index: 100; }
+        .logo { font-size: 22px; font-weight: 800; }
+        .logo span { color: var(--accent); }
+        .search-container { display: flex; align-items: center; background: #1c1c21; padding: 5px 15px; border-radius: 6px; border: 1px solid #333; width: 300px; }
+        .search-container input { background: none; border: none; color: white; outline: none; width: 100%; padding: 5px; font-size: 14px; }
+
+        .tab-nav { display: flex; justify-content: center; gap: 40px; padding: 20px; background: #0c0c0e; }
+        .tab-btn { display: flex; flex-direction: column; align-items: center; color: var(--text-dim); font-size: 11px; cursor: pointer; border: none; background: none; transition: 0.2s; }
+        .tab-btn i { font-size: 20px; margin-bottom: 5px; }
+        .tab-btn.active { color: var(--accent); }
+
+        .ranking-section { display: none; max-width: 1200px; margin: 0 auto; padding: 20px; }
+        .ranking-section.active { display: block; }
+        
+        .section-header { color: var(--accent); font-size: 13px; font-weight: bold; margin: 40px 0 15px 0; text-transform: uppercase; letter-spacing: 2px; display: flex; align-items: center; gap: 15px; }
+        .section-header::after { content: ""; height: 1px; background: #222; flex: 1; }
+
+        .row { background: var(--row-bg); display: grid; grid-template-columns: 85px 1fr 120px 100px 180px; align-items: center; margin-bottom: 8px; border-radius: 8px; position: relative; overflow: hidden; min-height: 65px; transition: 0.3s; }
+        .row:hover { background: #1e1e24; }
+
+        .rank-col { height: 100%; display: flex; align-items: center; justify-content: center; }
+        .plate { width: 100%; height: 100%; position: relative; display: flex; align-items: center; justify-content: center; overflow: hidden; font-weight: 900; font-size: 20px; }
+        
+        .gold { background: var(--gold-plate); color: rgba(0,0,0,0.7); }
+        .silver { background: var(--silver-plate); color: rgba(0,0,0,0.7); }
+        .bronze { background: var(--bronze-plate); color: rgba(0,0,0,0.7); }
+        .std-m { background: #1a1a20; color: #fff; font-size: 16px; }
+        .diamond { background: var(--diamond-plate); color: #00bcd4; }
+
+        .plate::after { content: ""; position: absolute; top: -50%; left: -150%; width: 65%; height: 200%; background: rgba(255, 255, 255, 0.3); transform: rotate(30deg); animation: sweep 2s infinite linear; }
+        @keyframes sweep { 0% { left: -150%; } 40% { left: 150%; } 100% { left: 150%; } }
+
+        .player-info { display: flex; align-items: center; padding-left: 20px; justify-content: space-between; padding-right: 20px; }
+        .username { font-weight: bold; font-size: 15px; display: inline-block; margin-right: 10px; }
+        .sub { font-size: 10px; color: var(--text-dim); display: block; }
+
+        .yt-btn { color: #444; font-size: 18px; transition: 0.2s; cursor: pointer; padding: 5px; text-decoration: none; }
+        .yt-btn:hover { color: var(--yt-red); transform: scale(1.1); }
+
+        .region-col, .apps-col { display: flex; justify-content: center; }
+        .region { background: #333; padding: 5px 12px; border-radius: 4px; font-size: 10px; font-weight: bold; text-align: center; min-width: 70px; }
+        .app-badge { color: var(--accent); font-size: 11px; font-weight: bold; text-transform: uppercase; text-align: center; border: 1px solid #333; padding: 4px 8px; border-radius: 4px; background: #000; }
+        
+        .tier-col { display: flex; justify-content: center; padding-right: 15px; }
+        .tier { width: 32px; height: 32px; border-radius: 50%; background: #111; border: 1px solid #333; font-size: 9px; font-weight: bold; display: flex; align-items: center; justify-content: center; }
+        .ht { color: #ff5555; } .lt { color: #55ff55; }
+
+        /* --- RULES STYLES --- */
+        .rules-content { background: var(--row-bg); padding: 30px; border-radius: 12px; line-height: 1.8; border: 1px solid #222; }
+        .rules-content h2 { color: var(--accent); margin-top: 0; border-bottom: 1px solid #333; padding-bottom: 10px; }
+        .rules-list { list-style: none; padding: 0; }
+        .rules-list li { margin-bottom: 15px; display: flex; align-items: flex-start; gap: 15px; padding: 10px; background: rgba(0,0,0,0.2); border-radius: 6px; }
+        .rules-notice { background: rgba(255, 180, 0, 0.1); border-left: 4px solid var(--accent); padding: 15px; margin-bottom: 25px; font-weight: bold; }
+
+        .footer-info { text-align: center; color: var(--text-dim); padding: 50px; font-size: 12px; }
+    </style>
+</head>
+<body>
+
+    <div id="intro-overlay">
+        <div class="loader-container">
+            <div class="loader-logo"><img src="https://bloxd.io/favicon.ico" alt="Bloxd Logo"></div>
+            <h1 class="loader-title">BloxdOffi<span>cialEditors</span></h1>
+            <div class="progress-wrapper"><div class="progress-bar"></div></div>
+            <div class="loading-text">Loading your experience...</div>
+        </div>
+    </div>
+
+    <nav>
+        <div class="logo">BloxdOffi<span>cialEditors</span></div>
+        <div class="search-container">
+            <input type="text" id="editorSearch" placeholder="Search name..." onkeyup="handleSearch(event)">
+            <i class="fa fa-search" onclick="executeSearch()"></i>
+        </div>
+    </nav>
+
+    <div class="tab-nav">
+        <button class="tab-btn active" onclick="showTab('overall')"><i class="fa fa-globe"></i><span>Overall</span></button>
+        <button class="tab-btn" onclick="showTab('long')"><i class="fa fa-tv"></i><span>Long Videos</span></button>
+        <button class="tab-btn" onclick="showTab('shorts')"><i class="fa fa-bolt"></i><span>Shorts (Edits)</span></button>
+        <button class="tab-btn" onclick="showTab('retired')"><i class="fa fa-gem"></i><span>Retired</span></button>
+        <button class="tab-btn" onclick="showTab('rules')"><i class="fa fa-scroll"></i><span>Rules</span></button>
+    </div>
+
+    <div id="overall" class="ranking-section active">
+        <div class="section-header">Best Editor of the Moment</div>
+        <div id="spotlight-area"></div>
+        <div class="section-header">Best Nepali Editor</div>
+        <div id="nepali-spotlight-area"></div>
+        <div class="section-header">Ranking Database</div>
+        <div id="overall-list"></div>
+    </div>
+
+    <div id="long" class="ranking-section"><div id="long-list"></div></div>
+    <div id="shorts" class="ranking-section"><div id="shorts-list"></div></div>
+    <div id="retired" class="ranking-section">
+        <div class="section-header">Legacy Archive</div>
+        <div id="retired-list"></div>
+    </div>
+
+    <!-- RULES SECTION -->
+    <div id="rules" class="ranking-section">
+        <div class="rules-content">
+            <h2>Official Bloxd.io Editors Rules! 🔥</h2>
+            <div class="rules-notice">
+                (Active YouTubers Only) List Made by @NeverlessFps and @MiguTyies ⚡<br><br>
+                ✅⚠️ From Now on, the List will be Updated Every 1.5 months (45 Days) and a New Publication will be Made with the Changes. ⚠️✅
+            </div>
+
+            <h3 style="color: var(--yt-red);">🛑 List Rules/Requirements To Be in The List 🛑:</h3>
+            <ul class="rules-list">
+                <li>1️⃣ • Make Bloxd.io Edits. ☑️</li>
+                <li>2️⃣ • Bloxd.io Content Only. 👾</li>
+                <li>3️⃣ • Be Active on Your Channel. 🟢</li>
+                <li>4️⃣ • Don't Steal Edits, Take Inspiration. 🙏</li>
+                <li>5️⃣ • Any Type of Template Editors are NOT Allowed on This List. 🚫</li>
+                <li>6️⃣ • If You're on the List, Being Inactive on Your Bloxd.io Channel for More than 2 Months Means Being Removed Until you Return with at least 3 New Edits. 💀</li>
+                <li>7️⃣ • Not be Toxic Even if It's a Joke. ("Bad Edit") ❌</li>
+                <li>8️⃣ • Don't Ask Us to Move You Up in the Rankings, You Need to Improve First. We See All of Your Edits. ⚡</li>
+                <li>9️⃣ • Don't Bribe Us if you Want us to Move you Up; it Won't work. Improve. ❗</li>
+                <li>🔟 • If Your Idea is Original, You'll Move Up the List; if you Start Editing Better, You'll Move Up the List; if You're Creative, You'll Move Up the List, etc. 🔥</li>
+                <li>1️⃣1️⃣ • WhatsApp Channels/Discord Editing Servers are Allowed because You're Helping A lot of People, not a Single Person. ➕</li>
+                <li>1️⃣2️⃣ • Follow the Rules and Requirements. 🫡</li>
+                <li>1️⃣3️⃣ • Never Give Up, Keep Improving. We Believe in You. ❤️‍🔥</li>
+            </ul>
+
+            <div style="margin-top: 30px; padding: 20px; background: rgba(255,255,255,0.05); border-radius: 8px; border: 1px dashed var(--accent);">
+                Editors, Share this List to Your Community in a Post or Video to Make the Editing Community more Popular and Use <strong>#bloxdeditor</strong> in Your Edits! 🗣️🌟
+            </div>
+        </div>
+    </div>
+
+    <div class="footer-info">~ Total Alive Editors: 34⚡ Fly High Retired Editors!</div>
+
+    <script>
+        window.addEventListener('load', () => {
+            setTimeout(() => { document.getElementById('intro-overlay').classList.add('intro-hidden'); }, 3500);
+        });
+
+        const editors = [
+            { rank: 1, name: "@YTDubbed 🐸", apps: "CapCut/InShot", reg: "EU", tier: "HT2", plate: "gold", yt: "https://www.youtube.com/@YTDubbed" },
+            { rank: 2, name: "@caliophy", apps: "Alight Motion", reg: "ASIA", tier: "HT2", plate: "silver", yt: "https://www.youtube.com/@caliophy" },
+            { rank: 3, name: "@DataBloxd", apps: "Alight Motion/CapCut", reg: "ASIA", tier: "HT2", plate: "bronze", yt: "https://www.youtube.com/@DataBloxd" },
+            { rank: 4, name: "@NeverlessFps", apps: "Chinese CapCut", reg: "AU", tier: "LT2", plate: "std-m", yt: "https://www.youtube.com/@NeverlessFps" },
+            { rank: 4, name: "@DDEditzYT", apps: "CapCut/Alight Motion", reg: "EU", tier: "LT2", plate: "std-m", yt: "https://www.youtube.com/@DDEditzYT" },
+            { rank: 5, name: "@LLL_3YT", apps: "CapCut", reg: "Unknown", tier: "LT2", plate: "std-m", yt: "#" },
+            { rank: 6, name: "@AxeFromBloxd", apps: "CapCut", reg: "Unknown", tier: "LT2", plate: "std-m", yt: "https://www.youtube.com/@AxeFromBloxd" },
+            { rank: 7, name: "@IDarkExos_gg", apps: "CapCut/Davinci/AE", reg: "EU", tier: "LT2", plate: "std-m", yt: "https://www.youtube.com/@IDarkExos_gg" },
+            { rank: 8, name: "@Saadrekt", apps: "CapCut", reg: "Unknown", tier: "LT2", plate: "std-m", yt: "https://youtube.com/@saadrekt" },
+            { rank: 9, name: "@NilBloxdYT", apps: "CapCut", reg: "Unknown", tier: "LT2", plate: "std-m", yt: "https://www.youtube.com/@NilBloxdYT" },
+            { rank: 10, name: "@skyeeryt", apps: "Alight Motion", reg: "Unknown", tier: "LT2", plate: "std-m", yt: "https://www.youtube.com/@skyeeryt" },
+            { rank: 10, name: "@veluno_editz", apps: "Alight Motion", reg: "ASIA", tier: "LT2", plate: "std-m", yt: "https://youtube.com/@veluno_editz" },
+            { rank: 11, name: "@GioSkycr7", apps: "CapCut", reg: "Unknown", tier: "HT3", plate: "std-m", yt: "https://www.youtube.com/@GioSkycr7" },
+            { rank: 12, name: "@Not_Blurido_YT", apps: "CapCut", reg: "Unknown", tier: "HT3", plate: "std-m", yt: "https://www.youtube.com/@Not_Blurido_YT" },
+            { rank: 13, name: "@Noodles_Bloxd", apps: "CapCut", reg: "EU", tier: "HT3", plate: "std-m", yt: "https://www.youtube.com/@Noodles_Bloxd" },
+            { rank: 14, name: "@mythiqYT", apps: "CapCut", reg: "Unknown", tier: "HT3", plate: "std-m", yt: "https://www.youtube.com/@mythiqYT" },
+            { rank: 15, name: "@AnstoYTOfficial", apps: "Unknown", reg: "Unknown", tier: "HT3", plate: "std-m", yt: "https://www.youtube.com/@AnstoYTOfficial" },
+            { rank: 15, name: "@Sc4vengers", apps: "Alight Motion", reg: "Unknown", tier: "HT3", plate: "std-m", yt: "#" },
+            { rank: 16, name: "@YTflameX", apps: "Unknown", reg: "ASIA", tier: "LT3", plate: "std-m", yt: "https://www.youtube.com/@YTflameX" },
+            { rank: 17, name: "@NOT_STAMPLAT007", apps: "Unknown", reg: "Unknown", tier: "LT3", plate: "std-m", yt: "https://www.youtube.com/@NOT_STAMPLAT007" },
+            { rank: 18, name: "@Noah_Zxcc", apps: "Unknown", reg: "Unknown", tier: "LT3", plate: "std-m", yt: "https://www.youtube.com/@Noah_Zxcc" },
+            { rank: 19, name: "@L7or-bloxd", apps: "Unknown", reg: "Unknown", tier: "LT3", plate: "std-m", yt: "https://youtube.com/@l7or-bloxd" },
+            { rank: 20, name: "@Cherryboi420YTbloxd", apps: "Unknown", reg: "Unknown", tier: "LT3", plate: "std-m", yt: "https://www.youtube.com/@Cherryboi420YTbloxd" },
+            { rank: 21, name: "@no1-nepal", apps: "CapCut", reg: "ASIA", tier: "LT3", plate: "std-m", yt: "https://www.youtube.com/@no1-nepal" }
+        ];
+
+        const retired = [
+            { name: "@Thinkin_Chen", apps: "Unknown", reg: "Unknown", tier: "LT1/HT2", plate: "diamond", yt: "#" },
+            { name: "@sapovfx1", apps: "Unknown", reg: "Unknown", tier: "HT2", plate: "diamond", yt: "#" },
+            { name: "@MiguTyies", apps: "Unknown", reg: "EU", tier: "HT2", plate: "diamond", yt: "#" },
+            { name: "@YTKingDream", apps: "Unknown", reg: "Unknown", tier: "HT2", plate: "diamond", yt: "#" }
+        ];
+
+        function createRow(e, isLegacy = false) {
+            const regBg = e.reg === 'NA' ? '#cc3333' : (e.reg === 'EU' ? '#3366cc' : (e.reg === 'ASIA' ? '#228b22' : (e.reg === 'AU' ? '#000080' : '#333')));
+            const rankIcon = isLegacy || e.plate === 'diamond' ? '<i class="fa fa-star"></i>' : `${e.rank}. <i class="fa fa-crown" style="font-size: 10px; margin-left: 2px;"></i>`;
+            return `
+            <div class="row">
+                <div class="rank-col"><div class="plate ${e.plate || 'std-m'}">${rankIcon}</div></div>
+                <div class="player-info">
+                    <div class="name-box"><span class="username">${e.name}</span></div>
+                    <a href="${e.yt}" target="_blank" class="yt-btn"><i class="fab fa-youtube"></i></a>
+                </div>
+                <div class="region-col"><div class="region" style="background:${regBg}">${e.reg}</div></div>
+                <div class="tier-col"><div class="tier ${e.tier.startsWith('H') ? 'ht' : 'lt'}">${e.tier}</div></div>
+                <div class="apps-col"><div class="app-badge">${e.apps || 'Unknown'}</div></div>
+            </div>`;
+        }
+
+        function init() {
+            document.getElementById('spotlight-area').innerHTML = createRow(editors[0]); 
+            const nepal = editors.find(e => e.name === "@no1-nepal");
+            document.getElementById('nepali-spotlight-area').innerHTML = createRow({...nepal, rank: 1, plate: 'gold'});
+            
+            const listHTML = editors.map(e => createRow(e)).join('');
+            document.getElementById('overall-list').innerHTML = listHTML;
+            document.getElementById('long-list').innerHTML = listHTML;
+            document.getElementById('shorts-list').innerHTML = listHTML;
+            document.getElementById('retired-list').innerHTML = retired.map(e => createRow(e, true)).join('');
+        }
+
+        function showTab(t) {
+            document.getElementById('editorSearch').value = ""; executeSearch();
+            document.querySelectorAll('.ranking-section').forEach(s => s.classList.remove('active'));
+            document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+            document.getElementById(t).classList.add('active');
+            event.currentTarget.classList.add('active');
+        }
+
+        function handleSearch(ev) { if (ev.key === "Enter") executeSearch(); }
+        function executeSearch() {
+            const q = document.getElementById('editorSearch').value.toLowerCase();
+            const act = document.querySelector('.ranking-section.active');
+            if(!act) return;
+            act.querySelectorAll('.row').forEach(r => {
+                const n = r.querySelector('.username').innerText.toLowerCase();
+                r.style.display = n.includes(q) ? "grid" : "none";
+            });
+        }
+        init();
+    </script>
+</body>
+</html>
